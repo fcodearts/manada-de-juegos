@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐾 Manada de Juegos — juegos para peques de 3 a 10 años</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{
+    font-family:"Chalkboard SE","Comic Sans MS","Comic Neue","Segoe UI Rounded","Segoe UI",cursive,sans-serif;
+    background:linear-gradient(180deg,#8fd3ff 0%,#cdeffb 42%,#fff3c9 100%);
+    color:#3d3350;overflow-x:hidden;user-select:none;
+  }
+  button{font-family:inherit}
+  /* ---------- nubes flotantes ---------- */
+  .cloud{position:fixed;background:rgba(255,255,255,.9);border-radius:60px;filter:blur(1px);
+    animation:floatCloud linear infinite;z-index:0;pointer-events:none}
+  @keyframes floatCloud{from{transform:translateX(-260px)}to{transform:translateX(110vw)}}
+  /* ---------- SONIDO ---------- */
+  .sndBtn{position:fixed;top:12px;right:12px;z-index:45;border:3px solid #fff;background:rgba(255,255,255,.85);
+    font-size:20px;padding:7px 12px;border-radius:14px;cursor:pointer;box-shadow:0 4px 10px rgba(80,60,120,.2)}
+  /* ---------- INICIO ---------- */
+  #homeView{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:30px 18px 60px}
+  header{text-align:center;margin-bottom:6px}
+  h1{font-size:clamp(34px,7vw,58px);color:#fff;transform:rotate(-2deg);letter-spacing:1px;
+    text-shadow:0 3px 0 #ff8fa8,0 6px 0 #e64980,0 12px 26px rgba(80,40,90,.25)}
+  .sub{font-size:clamp(14px,2.6vw,19px);color:#5f4b8b;font-weight:700;margin-top:12px}
+  .bounce{display:inline-block;animation:bnc 1.5s ease-in-out infinite}
+  @keyframes bnc{50%{transform:translateY(-9px)}}
+  #ageBar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0 24px}
+  .chip{border:3px solid #fff;background:rgba(255,255,255,.6);color:#5f4b8b;font-weight:800;
+    padding:8px 18px;border-radius:30px;cursor:pointer;font-size:15px;transition:.15s}
+  .chip:hover{transform:scale(1.06)}
+  .chip.on{background:#e64980;color:#fff;border-color:#e64980}
+  #grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:18px}
+  .gcard{border:none;border-radius:22px;padding:24px 16px 18px;cursor:pointer;text-align:center;color:#fff;
+    box-shadow:0 8px 0 rgba(0,0,0,.13),0 16px 32px rgba(80,60,120,.18);
+    transition:transform .15s;position:relative;min-height:200px;
+    display:flex;flex-direction:column;align-items:center;gap:7px}
+  .gcard:hover{transform:translateY(-6px) rotate(-1.2deg)}
+  .gcard:active{transform:scale(.96)}
+  .gcard .big{font-size:58px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.28))}
+  .gcard .nm{font-size:21px;font-weight:900;text-shadow:0 2px 5px rgba(0,0,0,.35)}
+  .gcard .ds{font-size:13px;opacity:.96;font-weight:700}
+  .ageb{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.92);color:#5f4b8b;
+    font-size:11px;font-weight:900;padding:3px 9px;border-radius:20px}
+  .playb{margin-top:auto;background:rgba(255,255,255,.93);color:#e64980;font-weight:900;font-size:14px;
+    padding:7px 22px;border-radius:24px;box-shadow:0 3px 0 rgba(0,0,0,.16)}
+  .bestb{font-size:12px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.35);min-height:15px}
+  footer{text-align:center;margin-top:36px;color:#7a6aa8;font-size:13px;font-weight:700;line-height:1.8}
+  /* ---------- VISTA DE JUEGO ---------- */
+  #gameView{display:none;position:relative;z-index:1;max-width:980px;margin:0 auto;padding:16px 14px 40px}
+  #gameView.show{display:block}
+  #gvBar{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.88);border-radius:18px;
+    padding:10px 14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(80,60,120,.16)}
+  #gvBack{border:none;background:#ff6b6b;color:#fff;font-weight:900;font-size:16px;padding:10px 18px;
+    border-radius:14px;cursor:pointer;box-shadow:0 4px 0 #c92a2a}
+  #gvBack:active{transform:translateY(3px);box-shadow:0 1px 0 #c92a2a}
+  #gvTitle{font-size:20px;font-weight:900;color:#5f4b8b;flex:1;text-align:center}
+  #gvStage{background:rgba(255,255,255,.78);border-radius:20px;padding:18px;
+    box-shadow:0 10px 30px rgba(80,60,120,.16)}
+  .gameHint{text-align:center;font-size:15px;font-weight:800;color:#5f4b8b;margin-bottom:12px}
+  .gameInfo{text-align:center;font-size:16px;font-weight:800;color:#5f4b8b;margin-top:12px}
+  .gameInfo b{color:#e64980;font-size:19px}
+  .btn{font-weight:900;border:none;border-radius:14px;padding:10px 20px;cursor:pointer;font-size:15px}
+  .btn.small{background:#ffe3e3;color:#c92a2a}
+  /* ---------- MEMORIA ---------- */
+  .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:0 auto}
+  .mcard{aspect-ratio:1;perspective:600px;cursor:pointer}
+  .mcard .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .3s}
+  .mcard.flip .inner{transform:rotateY(180deg)}
+  .mface{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(26px,6vw,42px);border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .mfront{background:linear-gradient(160deg,#845ef7,#4dabf7);border:3px solid #fff;
+    box-shadow:0 4px 10px rgba(80,60,120,.22)}
+  .mfront::after{content:"🐾";opacity:.92}
+  .mback{background:#fffbeb;border:3px solid #ffd43b;transform:rotateY(180deg)}
+  .mcard.matched .mback{background:#d3f9d8;border-color:#51cf66;animation:matchPop .45s}
+  @keyframes matchPop{40%{transform:rotateY(180deg) scale(1.16)}}
+  /* ---------- CANVAS ---------- */
+  .cvWrap{max-width:760px;margin:0 auto}
+  .cvWrap canvas{width:100%;height:auto;display:block;border-radius:16px;touch-action:none;
+    box-shadow:0 6px 18px rgba(80,60,120,.22)}
+  .cvWrap.paw iframe{width:100%;aspect-ratio:960/600;border:none;border-radius:16px;
+    box-shadow:0 6px 18px rgba(80,60,120,.22);background:#1a1426}
+  /* ---------- COLOREAR ---------- */
+  .picSel{display:flex;gap:10px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+  .picSel button{font-size:15px;font-weight:800;border:3px solid #fff;background:#fff;color:#5f4b8b;
+    padding:8px 16px;border-radius:14px;cursor:pointer;transition:.12s}
+  .picSel button.on{background:#e64980;color:#fff}
+  .svgBox{max-width:420px;margin:0 auto}
+  .svgBox svg{width:100%;height:auto;display:block}
+  .pic [data-r]{stroke:#4a4a4a;stroke-width:2.5;stroke-linejoin:round;cursor:pointer;transition:fill .12s}
+  .palette{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:14px}
+  .swatch{width:44px;height:44px;border-radius:50%;border:4px solid #fff;cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .12s}
+  .swatch:hover{transform:scale(1.14)}
+  .swatch.on{border-color:#3d3350;transform:scale(1.16)}
+  .rowBtns{text-align:center;margin-top:14px}
+  /* ---------- TOPO ---------- */
+  .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:480px;margin:0 auto}
+  .hole{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;cursor:pointer;
+    background:radial-gradient(ellipse at 50% 68%,#8a5a33 0%,#6b4423 55%,#4e3015 100%);
+    box-shadow:inset 0 10px 18px rgba(0,0,0,.45)}
+  .mole{position:absolute;left:50%;bottom:0;transform:translate(-50%,108%);
+    font-size:clamp(40px,9vw,64px);transition:transform .13s;pointer-events:none}
+  .hole.up .mole{transform:translate(-50%,4%)}
+  .mole.hit{animation:squash .2s}
+  @keyframes squash{40%{transform:translate(-50%,12%) scale(1.28,.68)}}
+  .mole.star{filter:drop-shadow(0 0 9px #ffd43b)}
+  /* ---------- PUZZLE ---------- */
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:0 auto}
+  .ptile{aspect-ratio:1;font-size:clamp(38px,9vw,58px);border-radius:16px;border:3px solid #fff;
+    background:linear-gradient(160deg,#fff9db,#ffec99);cursor:pointer;box-shadow:0 4px 0 #e8b64c;
+    display:flex;align-items:center;justify-content:center;transition:transform .08s}
+  .ptile:not(.empty):active{transform:scale(.93)}
+  .ptile.empty{background:rgba(255,255,255,.4);border-style:dashed;box-shadow:none;cursor:default}
+  /* ---------- SIMON ---------- */
+  .sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:430px;margin:0 auto}
+  .pad{aspect-ratio:1;border-radius:26px;border:5px solid #fff;cursor:pointer;
+    font-size:clamp(44px,10vw,72px);box-shadow:0 6px 0 rgba(0,0,0,.18);
+    filter:brightness(.72) saturate(.9);transition:filter .12s,transform .12s}
+  .pad.lit{filter:brightness(1.28) saturate(1.35);transform:scale(1.05);
+    box-shadow:0 0 30px rgba(255,255,255,.85)}
+  /* ---------- BURBUJAS ---------- */
+  .bubWrap{position:relative;height:420px;max-width:760px;margin:0 auto;overflow:hidden;
+    border-radius:18px;background:linear-gradient(180deg,#d0ebff,#96c9f0)}
+  .bub{position:absolute;bottom:-100px;border-radius:50%;border:none;cursor:pointer;padding:0;
+    background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 12%,rgba(200,230,255,.5) 32%,rgba(120,180,255,.4) 100%);
+    box-shadow:inset 0 0 14px rgba(255,255,255,.75),0 4px 10px rgba(60,90,160,.25);
+    animation:riseUp linear forwards;font-size:24px;
+    display:flex;align-items:center;justify-content:center}
+  .bub.sp{background:radial-gradient(circle at 32% 30%,#fff9db,#ffd43b 72%,#fab005);
+    box-shadow:0 0 18px rgba(255,212,59,.9)}
+  @keyframes riseUp{from{transform:translateY(0)}to{transform:translateY(-600px)}}
+  @keyframes popB{60%{opacity:.85}to{transform:scale(1.55);opacity:0}}
+  /* ---------- CAZA ---------- */
+  .huntTarget{text-align:center;font-size:21px;font-weight:900;color:#5f4b8b;margin-bottom:12px}
+  .huntTarget b{font-size:42px;vertical-align:middle;margin-left:6px}
+  .huntGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:0 auto}
+  .huntGrid button{aspect-ratio:1;font-size:clamp(34px,9vw,52px);border-radius:18px;border:3px solid #fff;
+    background:linear-gradient(160deg,#fff,#ffecd2);cursor:pointer;box-shadow:0 4px 0 #e8a54c;
+    display:flex;align-items:center;justify-content:center}
+  .huntGrid button:active{transform:scale(.93)}
+  .huntGrid button.ok{background:#d3f9d8;border-color:#51cf66;animation:okPop .45s}
+  .huntGrid button.no{animation:shakeX .32s}
+  /* ---------- DIFERENTE ---------- */
+  .difGrid{display:grid;gap:10px;max-width:560px;margin:0 auto}
+  .difGrid button{aspect-ratio:1;font-size:clamp(28px,7vw,44px);border-radius:16px;border:3px solid #fff;
+    background:#fffbeb;cursor:pointer;box-shadow:0 4px 0 #e8b64c;
+    display:flex;align-items:center;justify-content:center}
+  .difGrid button:active{transform:scale(.92)}
+  .difGrid button.ok{background:#d3f9d8;border-color:#51cf66;animation:okPop .45s}
+  .difGrid button.no{background:#ffe3e3;border-color:#ff8787;animation:shakeX .32s}
+  @keyframes shakeX{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes okPop{45%{transform:scale(1.18)}}
+  /* ---------- SUMIX ---------- */
+  .mathEq{text-align:center;font-size:clamp(24px,5.5vw,38px);margin:12px 0 18px;color:#3d3350;line-height:1.5}
+  .mathEq b{color:#e64980;font-size:1.1em}
+  .mathOpts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .mathOpts button{min-width:88px;font-size:30px;font-weight:900;padding:14px 22px;border-radius:18px;
+    border:3px solid #fff;background:#fff;color:#5f4b8b;cursor:pointer;
+    box-shadow:0 5px 0 rgba(0,0,0,.15)}
+  .mathOpts button:active{transform:scale(.94)}
+  .mathOpts button.ok{background:#d3f9d8;border-color:#51cf66}
+  .mathOpts button.no{background:#ffe3e3;border-color:#ff8787;animation:shakeX .32s}
+  /* ---------- VICTORIA ---------- */
+  #winOverlay{position:fixed;inset:0;background:rgba(60,40,90,.45);display:none;
+    align-items:center;justify-content:center;z-index:50;padding:16px}
+  #winOverlay.show{display:flex}
+  .winCard{background:#fffdf5;border-radius:26px;padding:32px 38px;text-align:center;max-width:440px;
+    width:100%;box-shadow:0 20px 60px rgba(0,0,0,.32);animation:winPop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes winPop{from{transform:scale(.4);opacity:0}}
+  .winCard .bigE{font-size:64px}
+  .winCard h2{color:#e64980;font-size:27px;margin:8px 0}
+  #winStars{font-size:42px;letter-spacing:7px;margin:6px 0;color:#fab005}
+  #winMsg{font-size:17px;font-weight:800;color:#5f4b8b}
+  #winScore{font-size:15px;font-weight:800;color:#e8590c;margin-top:5px;min-height:19px}
+  .winBtns{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .winBtns .btn{font-size:16px;padding:12px 22px}
+  #winAgain{background:#51cf66;color:#fff;box-shadow:0 4px 0 #2b8a3e}
+  #winHome{background:#4dabf7;color:#fff;box-shadow:0 4px 0 #1864ab}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+  @media(max-width:560px){.mgrid{gap:7px}.tgrid{gap:9px}.sgrid{gap:10px}}
+  @media(prefers-reduced-motion:reduce){.cloud,.bounce{animation:none}}
+</style>
+</head>
+<body>
+<div class="cloud" style="top:8%;width:180px;height:52px;animation-duration:70s"></div>
+<div class="cloud" style="top:26%;width:120px;height:38px;animation-duration:95s;animation-delay:-30s"></div>
+<div class="cloud" style="top:58%;width:150px;height:44px;animation-duration:80s;animation-delay:-55s"></div>
+<button class="sndBtn" aria-label="Activar o silenciar sonido">🔊</button>
+
+<div id="homeView">
+  <header>
+    <h1><span class="bounce">🐾</span> Manada de Juegos</h1>
+    <div class="sub">Juegos gratis para peques de 3 a 10 años 🔆</div>
+  </header>
+  <div id="ageBar">
+    <button class="chip on" data-r="">Todos</button>
+    <button class="chip" data-r="3-5">3-5 años</button>
+    <button class="chip" data-r="5-8">5-8 años</button>
+    <button class="chip" data-r="8-10">8-10 años</button>
+  </div>
+  <main id="grid"></main>
+  <footer>Hecho con ❤️ y 🐾 · Los récords se guardan en este dispositivo<br>
+  🎮 Paw Legends (batallas) necesita teclado: mejor en tablet grande o ordenador</footer>
+</div>
+
+<div id="gameView">
+  <div id="gvBar">
+    <button id="gvBack">⬅ Volver</button>
+    <span id="gvTitle"></span>
+    <button class="sndBtn" style="position:static" aria-label="Sonido">🔊</button>
+  </div>
+  <div id="gvStage"></div>
+</div>
+
+<div id="winOverlay">
+  <div class="winCard">
+    <div class="bigE">🎉</div>
+    <h2>¡LO HAS CONSEGUIDO!</h2>
+    <div id="winStars">⭐⭐⭐</div>
+    <div id="winMsg"></div>
+    <div id="winScore"></div>
+    <div class="winBtns">
+      <button class="btn" id="winAgain">🔄 Otra vez</button>
+      <button class="btn" id="winHome">🏠 Inicio</button>
+    </div>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+"use strict";
+window.__errs=[];
+addEventListener("error",e=>window.__errs.push(String(e.message)));
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;};
+
+/* ================= SONIDO ================= */
+let AC=null,MUT=false;
+try{MUT=localStorage.getItem("pj_mute")==="1";}catch(e){}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f0,f1,dur,type,vol){
+  if(MUT)return;const c=ac();if(!c)return;
+  try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
+  o.type=type;o.frequency.setValueAtTime(f0,t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+0.02);}catch(e){}}
+const S={
+  pop:()=>tone(600,950,0.08,"sine",0.12),
+  click:()=>tone(420,520,0.05,"sine",0.07),
+  good:()=>{tone(523,523,0.1,"triangle",0.12);setTimeout(()=>tone(784,784,0.15,"triangle",0.12),100);},
+  bad:()=>tone(230,140,0.25,"sawtooth",0.07),
+  note:f=>tone(f,f,0.32,"sine",0.15),
+  win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,0.17,"triangle",0.12),i*120))
+};
+function setMute(m){MUT=m;try{localStorage.setItem("pj_mute",m?"1":"0");}catch(e){}
+  $$(".sndBtn").forEach(b=>b.textContent=m?"🔇":"🔊");}
+$$(".sndBtn").forEach(b=>b.addEventListener("click",()=>{setMute(!MUT);S.click();}));
+document.addEventListener("pointerdown",()=>ac(),{once:true});
+function bsGet(k){try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
+function bsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+/* ================= CONFETTI ================= */
+const cfC=$("#confetti"),cfX=cfC.getContext("2d");let cfP=[],cfOn=false,cfLast=0;
+function confetti(n){
+  cfC.width=innerWidth;cfC.height=innerHeight;
+  for(let i=0;i<n;i++)cfP.push({x:rand(0,cfC.width),y:rand(-cfC.height*0.4,0),
+    vx:rand(-45,45),vy:rand(70,200),r:rand(5,10),
+    c:pick(["#ff6b6b","#ffd43b","#69db7c","#4dabf7","#da77f2","#ff8fa8","#ffa94d"]),
+    a:rand(0,6.28),va:rand(-5,5)});
+  if(!cfOn){cfOn=true;cfLast=performance.now();requestAnimationFrame(cfLoop);}
+}
+function cfLoop(ts){
+  const dt=Math.min(0.05,(ts-cfLast)/1000||0.016);cfLast=ts;
+  cfX.clearRect(0,0,cfC.width,cfC.height);
+  cfP=cfP.filter(p=>p.y<cfC.height+24);
+  for(const p of cfP){p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt;
+    cfX.save();cfX.translate(p.x,p.y);cfX.rotate(p.a);cfX.fillStyle=p.c;
+    cfX.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.7);cfX.restore();}
+  if(cfP.length)requestAnimationFrame(cfLoop);
+  else{cfOn=false;cfX.clearRect(0,0,cfC.width,cfC.height);}
+}
+
+/* ================= DIBUJOS PARA COLOREAR ================= */
+const R='data-r="';
+const PICS={
+gato:'<svg viewBox="0 0 200 200" class="pic">'
++'<rect '+R+'fondo" x="0" y="0" width="200" height="200" fill="#f1f3f5" stroke="none"/>'
++'<ellipse '+R+'cuerpo" cx="100" cy="176" rx="60" ry="36" fill="#f1f3f5"/>'
++'<path '+R+'orejaI" d="M58 80 L42 24 L94 52 Z" fill="#f1f3f5"/>'
++'<path '+R+'orejaD" d="M142 80 L158 24 L106 52 Z" fill="#f1f3f5"/>'
++'<circle '+R+'cara" cx="100" cy="108" r="56" fill="#f1f3f5"/>'
++'<circle '+R+'ojoI" cx="80" cy="98" r="9" fill="#f1f3f5"/>'
++'<circle '+R+'ojoD" cx="120" cy="98" r="9" fill="#f1f3f5"/>'
++'<path '+R+'nariz" d="M92 120 L108 120 L100 133 Z" fill="#f1f3f5"/>'
++'<path d="M100 133 Q92 144 83 138 M100 133 Q108 144 117 138" fill="none" stroke="#4a4a4a" stroke-width="2.5"/>'
++'<path d="M58 116 L26 110 M58 126 L28 130 M142 116 L174 110 M142 126 L172 130" fill="none" stroke="#4a4a4a" stroke-width="2"/>'
++'</svg>',
+mariposa:'<svg viewBox="0 0 200 200" class="pic">'
++'<rect '+R+'fondo" x="0" y="0" width="200" height="200" fill="#f1f3f5" stroke="none"/>'
++'<ellipse '+R+'alaSupI" cx="56" cy="72" rx="45" ry="37" transform="rotate(-18 56 72)" fill="#f1f3f5"/>'
++'<ellipse '+R+'alaSupD" cx="144" cy="72" rx="45" ry="37" transform="rotate(18 144 72)" fill="#f1f3f5"/>'
++'<ellipse '+R+'alaInfI" cx="64" cy="134" rx="37" ry="29" transform="rotate(14 64 134)" fill="#f1f3f5"/>'
++'<ellipse '+R+'alaInfD" cx="136" cy="134" rx="37" ry="29" transform="rotate(-14 136 134)" fill="#f1f3f5"/>'
++'<circle '+R+'puntoI" cx="56" cy="72" r="11" fill="#ffffff"/>'
++'<circle '+R+'puntoD" cx="144" cy="72" r="11" fill="#ffffff"/>'
++'<ellipse '+R+'cuerpo" cx="100" cy="112" rx="11" ry="44" fill="#f1f3f5"/>'
++'<circle '+R+'cabeza" cx="100" cy="58" r="13" fill="#f1f3f5"/>'
++'<path d="M94 48 Q86 28 74 24 M106 48 Q114 28 126 24" fill="none" stroke="#4a4a4a" stroke-width="2.5"/>'
++'<circle cx="74" cy="24" r="4" fill="#4a4a4a"/><circle cx="126" cy="24" r="4" fill="#4a4a4a"/>'
++'</svg>',
+pez:'<svg viewBox="0 0 200 200" class="pic">'
++'<rect '+R+'fondo" x="0" y="0" width="200" height="200" fill="#f1f3f5" stroke="none"/>'
++'<path '+R+'cola" d="M148 100 L194 64 L194 136 Z" fill="#f1f3f5"/>'
++'<ellipse '+R+'pez" cx="92" cy="100" rx="58" ry="40" fill="#f1f3f5"/>'
++'<path '+R+'aleta" d="M84 62 L104 32 L124 64 Z" fill="#f1f3f5"/>'
++'<circle '+R+'ojo" cx="66" cy="92" r="8" fill="#ffffff"/>'
++'<path d="M38 112 Q50 121 63 114" fill="none" stroke="#4a4a4a" stroke-width="2.5"/>'
++'<circle '+R+'burbuja1" cx="34" cy="40" r="7" fill="#f1f3f5"/>'
++'<circle '+R+'burbuja2" cx="22" cy="64" r="4.5" fill="#f1f3f5"/>'
++'</svg>'};
+
+/* ================= JUEGO 1: MEMORIA ================= */
+function mountMemory(stage){
+  const EMO=["🐶","🐱","🐰","🦊","🐻","🐼"];
+  const deck=shuffle(EMO.concat(EMO));
+  stage.innerHTML='<div class="gameHint">Toca 2 cartas: si los animales son iguales, ¡se quedan! 🔎</div>'
+    +'<div class="mgrid"></div>'
+    +'<div class="gameInfo">Pares: <b id="mPairs">0</b>/6 · Movimientos: <b id="mMoves">0</b></div>';
+  const grid=stage.querySelector(".mgrid");
+  let open=[],lock=false,moves=0,pairs=0;
+  deck.forEach(e=>{
+    const c=document.createElement("div");c.className="mcard";
+    c.innerHTML='<div class="inner"><div class="mface mfront"></div><div class="mface mback">'+e+"</div></div>";
+    c.addEventListener("click",()=>{
+      if(lock||c.classList.contains("flip")||c.classList.contains("matched"))return;
+      c.classList.add("flip");S.click();open.push(c);
+      if(open.length<2)return;
+      moves++;const me=document.getElementById("mMoves");if(me)me.textContent=moves;
+      lock=true;const a=open[0],b=open[1];
+      if(a.querySelector(".mback").textContent===b.querySelector(".mback").textContent){
+        setTimeout(()=>{
+          a.classList.add("matched");b.classList.add("matched");pairs++;
+          const p=document.getElementById("mPairs");if(p)p.textContent=pairs;
+          S.good();open=[];lock=false;
+          if(pairs===6){const st=moves<=9?3:moves<=14?2:1;
+            setTimeout(()=>done({msg:"¡Encontraste los 6 pares de animales!",stars:st}),550);}
+        },420);
+      }else{
+        setTimeout(()=>{a.classList.remove("flip");b.classList.remove("flip");open=[];lock=false;},820);
+      }
+    });
+    grid.appendChild(c);
+  });
+}
+
+/* ================= JUEGO 2: LLUVIA DE FRUTAS ================= */
+function mountFrutas(stage){
+  stage.innerHTML='<div class="gameHint">Mueve el ratón o el dedo para atrapar frutas 🧺 · 60 segundos · ⭐ vale 5</div>'
+    +'<div class="cvWrap"><canvas width="720" height="440"></canvas></div>'
+    +'<div class="gameInfo">🍎 Puntos: <b id="fScore">0</b> · ⏰ <b id="fTime">60</b></div>';
+  const cvEl=stage.querySelector("canvas"),g=cvEl.getContext("2d");
+  const FR=["🍎","🍌","🍇","🍓","🍊","🍑","🍉"];
+  let bx=360,tx=360,items=[],t=0,spawn=0.5,score=0,time=60,over=false,raf=0,last=performance.now();
+  let kbL=false,kbR=false;
+  function pos(e){const r=cvEl.getBoundingClientRect();
+    tx=clamp((e.clientX-r.left)*(cvEl.width/r.width),40,cvEl.width-40);}
+  const onMove=e=>pos(e);
+  cvEl.addEventListener("pointermove",onMove);
+  cvEl.addEventListener("pointerdown",onMove);
+  const kd=e=>{if(e.code==="ArrowLeft")kbL=true;if(e.code==="ArrowRight")kbR=true;};
+  const ku=e=>{if(e.code==="ArrowLeft")kbL=false;if(e.code==="ArrowRight")kbR=false;};
+  addEventListener("keydown",kd);addEventListener("keyup",ku);
+  function update(dt){
+    if(over)return;
+    t+=dt;time-=dt;
+    if(time<=0){time=0;over=true;finish();}
+    if(kbL)tx-=380*dt;if(kbR)tx+=380*dt;
+    tx=clamp(tx,40,cvEl.width-40);
+    bx+=(tx-bx)*Math.min(1,14*dt);
+    spawn-=dt;
+    if(spawn<=0){
+      spawn=Math.max(0.3,0.72-t*0.005);
+      items.push({x:rand(40,cvEl.width-40),y:-30,v:rand(110,165)+Math.min(140,t*2.2),
+        e:Math.random()<0.1?"⭐":pick(FR)});
+    }
+    for(const it of items){
+      it.y+=it.v*dt;
+      if(it.y>cvEl.height-74&&it.y<cvEl.height-10&&Math.abs(it.x-bx)<48){
+        it.dead=true;const v=it.e==="⭐"?5:1;score+=v;
+        const el=document.getElementById("fScore");if(el)el.textContent=score;
+        S.pop();
+      }else if(it.y>cvEl.height+26)it.dead=true;
+    }
+    items=items.filter(i=>!i.dead);
+    const el=document.getElementById("fTime");if(el)el.textContent=Math.ceil(time);
+  }
+  function draw(){
+    const w=cvEl.width,h=cvEl.height;
+    const sky=g.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,"#9fdcf9");sky.addColorStop(1,"#e2f6ff");
+    g.fillStyle=sky;g.fillRect(0,0,w,h);
+    g.fillStyle="#ffd43b";g.beginPath();g.arc(w-78,66,32,0,7);g.fill();
+    g.fillStyle="rgba(255,255,255,.92)";
+    const clouds=[[110,64,1],[400,104,0.8],[600,56,0.6]];
+    for(const cl of clouds){
+      g.beginPath();
+      g.ellipse(cl[0],cl[1],46*cl[2],20*cl[2],0,0,7);
+      g.ellipse(cl[0]+32*cl[2],cl[1]-12*cl[2],30*cl[2],16*cl[2],0,0,7);
+      g.fill();
+    }
+    g.fillStyle="#69db7c";g.fillRect(0,h-46,w,46);
+    g.fillStyle="#51cf66";g.fillRect(0,h-46,w,8);
+    g.textAlign="center";g.textBaseline="middle";
+    g.font="34px serif";
+    for(const it of items)g.fillText(it.e,it.x,it.y);
+    g.font="58px serif";g.fillText("🧺",bx,h-32);
+    g.textAlign="left";g.textBaseline="alphabetic";
+  }
+  function finish(){
+    const st=score>=45?3:score>=28?2:1;
+    if(score>bsGet("pj_best_frutas"))bsSet("pj_best_frutas",score);
+    setTimeout(()=>done({msg:"¡Atrapaste "+score+" puntos de fruta!",stars:st,score:score}),600);
+  }
+  function loop(ts){raf=requestAnimationFrame(loop);
+    const dt=Math.min(0.04,(ts-last)/1000);last=ts;update(dt);draw();}
+  raf=requestAnimationFrame(loop);
+  window.__pjF={update:update,draw:draw,get state(){return{score:score,time:time,over:over,items:items.length};}};
+  return ()=>{cancelAnimationFrame(raf);
+    cvEl.removeEventListener("pointermove",onMove);cvEl.removeEventListener("pointerdown",onMove);
+    removeEventListener("keydown",kd);removeEventListener("keyup",ku);};
+}
+
+/* ================= JUEGO 3: COLOREAR ================= */
+function mountColorear(stage){
+  const COLORS=["#ff6b6b","#e8590c","#ffa94d","#ffd43b","#94d82d","#69db7c","#38d9a9","#22b8cf",
+    "#4dabf7","#748ffc","#da77f2","#f783ac","#a9743d","#495057","#ffffff"];
+  let cur="#ff6b6b",curPic="gato";
+  stage.innerHTML='<div class="gameHint">Elige un color y toca las partes del dibujo 🎨</div>'
+    +'<div class="picSel">'
+    +'<button data-p="gato" class="on">🐱 Gato</button>'
+    +'<button data-p="mariposa">🦋 Mariposa</button>'
+    +'<button data-p="pez">🐠 Pez</button></div>'
+    +'<div class="svgBox"></div>'
+    +'<div class="palette"></div>'
+    +'<div class="rowBtns"><button class="btn small" id="colReset">🧽 Borrar todo</button></div>';
+  const box=stage.querySelector(".svgBox"),pal=stage.querySelector(".palette");
+  COLORS.forEach((c,i)=>{
+    const s=document.createElement("button");
+    s.className="swatch"+(i===0?" on":"");s.style.background=c;
+    s.setAttribute("aria-label","Color "+c);
+    s.addEventListener("click",()=>{cur=c;
+      pal.querySelectorAll(".swatch").forEach(x=>x.classList.toggle("on",x===s));S.click();});
+    pal.appendChild(s);
+  });
+  function renderPic(){box.innerHTML=PICS[curPic];}
+  box.addEventListener("click",e=>{
+    const r=e.target.closest("[data-r]");if(!r)return;
+    r.setAttribute("fill",cur);S.pop();
+  });
+  stage.querySelectorAll(".picSel button").forEach(b=>b.addEventListener("click",()=>{
+    curPic=b.dataset.p;
+    stage.querySelectorAll(".picSel button").forEach(x=>x.classList.toggle("on",x===b));
+    renderPic();S.click();
+  }));
+  stage.querySelector("#colReset").addEventListener("click",()=>{
+    box.querySelectorAll("[data-r]").forEach(r=>r.setAttribute("fill","#f1f3f5"));S.click();});
+  renderPic();
+}
+
+/* ================= JUEGO 4: TOCA AL TOPO ================= */
+function mountTopo(stage){
+  stage.innerHTML='<div class="gameHint">¡Toca los topos antes de que se escondan! 🐹 45 segundos · ⭐ vale 3</div>'
+    +'<div class="tgrid"></div>'
+    +'<div class="gameInfo">Puntos: <b id="tScore">0</b> · ⏰ <b id="tTime">45</b></div>';
+  const grid=stage.querySelector(".tgrid"),holes=[];
+  for(let i=0;i<9;i++){
+    const h=document.createElement("div");h.className="hole";
+    h.innerHTML='<div class="mole">🐹</div>';
+    grid.appendChild(h);holes.push(h);
+  }
+  let score=0,time=45,over=false,cur=-1,curVal=1,hideTO=null;
+  const timeouts=[];
+  const later=(fn,ms)=>{const id=setTimeout(fn,ms);timeouts.push(id);return id;};
+  function popOnce(){
+    if(over)return;
+    if(cur>=0)holes[cur].classList.remove("up");
+    let n;do{n=Math.floor(Math.random()*9);}while(n===cur);
+    cur=n;const star=Math.random()<0.15;curVal=star?3:1;
+    const m=holes[cur].querySelector(".mole");
+    m.textContent=star?"⭐":"🐹";m.classList.toggle("star",star);
+    holes[cur].classList.add("up");
+    const life=Math.max(480,1100-score*14);
+    hideTO=later(()=>{
+      if(over||cur!==n)return;
+      holes[n].classList.remove("up");cur=-1;
+      later(popOnce,rand(200,600));
+    },life);
+  }
+  later(popOnce,700);
+  const iv=setInterval(()=>{
+    if(over)return;
+    time--;const el=document.getElementById("tTime");if(el)el.textContent=time;
+    if(time<=0){over=true;clearInterval(iv);
+      if(hideTO)clearTimeout(hideTO);
+      holes.forEach(h=>h.classList.remove("up"));finish();}
+  },1000);
+  holes.forEach((h,i)=>h.addEventListener("pointerdown",()=>{
+    if(over)return;
+    if(i===cur&&h.classList.contains("up")){
+      score+=curVal;const el=document.getElementById("tScore");if(el)el.textContent=score;
+      S.pop();
+      const m=h.querySelector(".mole");m.classList.add("hit");
+      later(()=>m.classList.remove("hit"),230);
+      if(hideTO){clearTimeout(hideTO);hideTO=null;}
+      h.classList.remove("up");cur=-1;
+      later(popOnce,rand(250,600));
+    }else S.click();
+  }));
+  function finish(){
+    const st=score>=60?3:score>=35?2:1;
+    if(score>bsGet("pj_best_topo"))bsSet("pj_best_topo",score);
+    setTimeout(()=>done({msg:"¡Conseguiste "+score+" puntos!",stars:st,score:score}),600);
+  }
+  return ()=>{over=true;clearInterval(iv);timeouts.forEach(clearTimeout);if(hideTO)clearTimeout(hideTO);};
+}
+
+/* ================= JUEGO 5: PUZZLE ================= */
+function mountPuzzle(stage){
+  const EMO=["","🐶","🐱","🐰","🦊","🐻","🐼","🐸","🐵"];
+  stage.innerHTML='<div class="gameHint">Desliza las fichas hasta el hueco para ordenar los animales 🧩</div>'
+    +'<div class="pgrid"></div>'
+    +'<div class="gameInfo">Movs: <b id="pMoves">0</b> · 🎯 🐶🐱🐰 🦊🐻🐼 🐸🐵</div>';
+  const grid=stage.querySelector(".pgrid");
+  let t,moves=0;
+  function neighbors(i){
+    const r=Math.floor(i/3),c=i%3,res=[];
+    if(r>0)res.push(i-3);if(r<2)res.push(i+3);if(c>0)res.push(i-1);if(c<2)res.push(i+1);
+    return res;
+  }
+  function isSolved(){return t.every((v,i)=>i===8?v===0:v===i+1);}
+  function shuffleTiles(){
+    let a=[1,2,3,4,5,6,7,8,0],last=-1;
+    for(let k=0;k<400;k++){
+      const e=a.indexOf(0);
+      const nb=neighbors(e).filter(n=>n!==last);
+      const m=nb[Math.floor(Math.random()*nb.length)];
+      last=e;const tmp=a[e];a[e]=a[m];a[m]=tmp;
+    }
+    if(isSolved()){const tmp=a[0];a[0]=a[8];a[8]=tmp;}
+    return a;
+  }
+  function render(){
+    grid.innerHTML="";
+    t.forEach((v,i)=>{
+      const b=document.createElement("button");
+      b.className="ptile"+(v===0?" empty":"");
+      b.textContent=v?EMO[v]:"";
+      b.addEventListener("click",()=>move(i));
+      grid.appendChild(b);
+    });
+  }
+  function move(i){
+    const e=t.indexOf(0);
+    if(!neighbors(i).includes(e))return;
+    const tmp=t[e];t[e]=t[i];t[i]=tmp;moves++;
+    const el=document.getElementById("pMoves");if(el)el.textContent=moves;
+    S.click();render();
+    if(isSolved()){
+      const st=moves<=45?3:moves<=90?2:1;
+      setTimeout(()=>done({msg:"¡Puzzle completado en "+moves+" movimientos!",stars:st}),500);
+    }
+  }
+  t=shuffleTiles();render();
+  window.__pjPuzzle={get tiles(){return t;},set(a){t=a.slice();render();},move:move};
+}
+
+/* ================= JUEGO 6: SIMÓNANIMAL ================= */
+function mountSimon(stage){
+  const PADS=[{e:"🐶",c:"#ff6b6b",f:262},{e:"🐱",c:"#4dabf7",f:330},
+    {e:"🐰",c:"#51cf66",f:392},{e:"🐻",c:"#ffd43b",f:523}];
+  stage.innerHTML='<div class="gameHint">Mira la secuencia y repítela 👀 · Ronda <b id="sRound">1</b> de 8</div>'
+    +'<div class="sgrid"></div>'
+    +'<div class="gameInfo" id="sMsg">¡Prepárate!</div>';
+  const grid=stage.querySelector(".sgrid"),pads=[];
+  PADS.forEach((p,i)=>{
+    const b=document.createElement("button");
+    b.className="pad";b.style.background=p.c;b.textContent=p.e;
+    b.addEventListener("click",()=>hit(i));
+    grid.appendChild(b);pads.push(b);
+  });
+  let seq=[],round=0,input=false,inputIdx=0,token=0,mistakes=0;
+  const timeouts=[];
+  const later=(fn,ms)=>{const id=setTimeout(fn,ms);timeouts.push(id);return id;};
+  function msg(s){const el=document.getElementById("sMsg");if(el)el.textContent=s;}
+  function flash(i,ms){
+    pads[i].classList.add("lit");S.note(PADS[i].f);
+    later(()=>pads[i].classList.remove("lit"),ms);
+  }
+  function playSeq(){
+    input=false;inputIdx=0;msg("👀 ¡Mira y memoriza!");
+    const my=++token,spd=Math.max(300,540-round*28);
+    seq.forEach((s,k)=>later(()=>{if(my!==token)return;flash(s,spd*0.62);},500+k*(spd+170)));
+    later(()=>{if(my!==token)return;input=true;msg("👆 ¡Tu turno!");},
+      500+seq.length*(spd+170)+220);
+  }
+  function nextRound(){
+    round++;
+    const el=document.getElementById("sRound");if(el)el.textContent=Math.min(round,8);
+    if(round>bsGet("pj_best_simon"))bsSet("pj_best_simon",round);
+    seq.push(Math.floor(Math.random()*4));
+    playSeq();
+  }
+  function hit(i){
+    if(!input)return;
+    flash(i,200);
+    if(seq[inputIdx]===i){
+      inputIdx++;
+      if(inputIdx>=seq.length){
+        input=false;S.good();msg("✅ ¡Muy bien!");
+        if(round>=8){
+          later(()=>done({msg:"¡Completaste las 8 rondas de Simónanimal!",
+            stars:mistakes===0?3:mistakes<=2?2:1}),800);
+        }else later(nextRound,950);
+      }
+    }else{
+      mistakes++;S.bad();msg("💛 ¡Casi! Vamos a verlo otra vez.");
+      input=false;later(playSeq,1200);
+    }
+  }
+  later(nextRound,900);
+  window.__pjSimon={click:hit,get seq(){return seq;},get round(){return round;},
+    get input(){return input;},get inputIdx(){return inputIdx;}};
+  return ()=>{token++;timeouts.forEach(clearTimeout);};
+}
+
+/* ================= JUEGO 7: PAW LEGENDS ================= */
+function mountPaw(stage){
+  stage.innerHTML='<div class="gameHint">⚔️ ¡El juego de batallas! Para los grandes: WASD mover, clic atacar, Q E R poderes 😎</div>'
+    +'<div class="cvWrap paw"><iframe src="Paw-Legends.html" title="Paw Legends"></iframe></div>';
+}
+
+/* ================= JUEGO 8: BURBUJAS ================= */
+function mountBurbujas(stage){
+  stage.innerHTML='<div class="gameHint">¡Revienta las burbujas antes de que escapen! Tienes 45 segundos 🫧</div>'
+    +'<div class="bubWrap" id="bubWrap"></div>'
+    +'<div class="gameInfo">🫧 <b id="bubScore">0</b> · ⏱ <b id="bubTime">45</b>s</div>';
+  const wrap=stage.querySelector("#bubWrap");
+  let score=0,time=45,alive=true;
+  const timers=[];
+  function spawn(){
+    if(!alive)return;
+    const b=document.createElement("button");
+    const sp=Math.random()<0.15;
+    b.className="bub"+(sp?" sp":"");
+    const size=sp?rand(46,58):rand(54,92);
+    b.style.width=size+"px";b.style.height=size+"px";
+    b.style.left=rand(1,88)+"%";
+    b.style.animationDuration=rand(3.4,5.8)+"s";
+    if(sp)b.textContent="⭐";
+    b.addEventListener("pointerdown",e=>{e.preventDefault();popBubble(b);});
+    wrap.appendChild(b);
+    timers.push(setTimeout(()=>b.remove(),7000));
+  }
+  function popBubble(b){
+    if(b.dataset.popped)return;b.dataset.popped="1";
+    const sp=b.classList.contains("sp");
+    score+=sp?5:1;S.pop();
+    const wr=wrap.getBoundingClientRect(),br=b.getBoundingClientRect();
+    b.style.bottom=Math.max(-40,wr.bottom-br.bottom)+"px";
+    b.style.animation="popB .26s ease-out forwards";
+    const el=document.getElementById("bubScore");if(el)el.textContent=score;
+    timers.push(setTimeout(()=>b.remove(),300));
+  }
+  function finish(){
+    if(!alive)return;alive=false;
+    if(score>bsGet("pj_best_burbujas"))bsSet("pj_best_burbujas",score);
+    done({msg:score>=40?"¡Eres una máquina de burbujas!":score>=20?"¡Muchas burbujas(reventadas)!":"¡Buen intento, sigue practicando!",
+      stars:score>=40?3:score>=20?2:1,score:score});
+  }
+  timers.push(setInterval(()=>{
+    time--;const el=document.getElementById("bubTime");if(el)el.textContent=time;
+    if(time<=0)finish();
+  },1000));
+  timers.push(setInterval(spawn,430));
+  spawn();spawn();
+  return ()=>{alive=false;timers.forEach(t=>{clearInterval(t);clearTimeout(t);});};
+}
+
+/* ================= JUEGO 9: A LA CAZA ================= */
+function mountCaza(stage){
+  const AN=["🐶","🐱","🐰","🦊","🐻","🐼","🦁","🐯","🐸","🐵","🐢","🦋","🐙","🐷","🐮","🐔"];
+  stage.innerHTML='<div class="gameHint">Toca el animalito que te digo 🔎 · 45 segundos</div>'
+    +'<div class="huntTarget" id="huntTarget"></div>'
+    +'<div class="huntGrid" id="huntGrid"></div>'
+    +'<div class="gameInfo">✅ <b id="huntScore">0</b> · ⏱ <b id="huntTime">45</b>s</div>';
+  const grid=stage.querySelector("#huntGrid");
+  let score=0,time=45,alive=true,target=null;
+  const timers=[];
+  function nextRound(){
+    if(!alive)return;
+    target=pick(AN);
+    const others=shuffle(AN.filter(a=>a!==target)).slice(0,8);
+    const cells=shuffle([target].concat(others));
+    grid.innerHTML="";
+    cells.forEach(a=>{
+      const b=document.createElement("button");
+      b.textContent=a;
+      b.addEventListener("pointerdown",e=>{
+        e.preventDefault();
+        if(!alive)return;
+        if(a===target){
+          score++;S.good();
+          const el=document.getElementById("huntScore");if(el)el.textContent=score;
+          b.classList.add("ok");
+          timers.push(setTimeout(nextRound,280));
+        }else{
+          S.bad();b.classList.add("no");
+          timers.push(setTimeout(()=>b.classList.remove("no"),340));
+        }
+      });
+      grid.appendChild(b);
+    });
+    const t=document.getElementById("huntTarget");
+    if(t)t.innerHTML="¿Dónde está? <b>"+target+"</b>";
+  }
+  function finish(){
+    if(!alive)return;alive=false;
+    if(score>bsGet("pj_best_caza"))bsSet("pj_best_caza",score);
+    done({msg:score>=25?"¡Ojos de águila!":score>=12?"¡Muy buenos ojos!":"¡Sigue buscando, lo harás!",
+      stars:score>=25?3:score>=12?2:1,score:score});
+  }
+  timers.push(setInterval(()=>{
+    time--;const el=document.getElementById("huntTime");if(el)el.textContent=time;
+    if(time<=0)finish();
+  },1000));
+  nextRound();
+  return ()=>{alive=false;timers.forEach(t=>{clearInterval(t);clearTimeout(t);});};
+}
+
+/* ================= JUEGO 10: EL DIFERENTE ================= */
+function mountDiferente(stage){
+  const PAIRS=[["🐶","🐺"],["🐱","🦊"],["🐭","🐀"],["🐤","🐥"],["🐸","🐢"],["🍎","🍅"],
+    ["⭐","🌟"],["🐝","🪰"],["🚗","🚙"],["🎂","🧁"],["⚽","🏐"],["🦋","🐞"]];
+  stage.innerHTML='<div class="gameHint">Toca el emoji que es distinto 👀 · Ronda <b id="difRound">1</b> de 8</div>'
+    +'<div class="difGrid" id="difGrid"></div>'
+    +'<div class="gameInfo" id="difMsg">¡Mira bien!</div>';
+  const grid=stage.querySelector("#difGrid");
+  let round=1,mistakes=0,locked=false;
+  function msg(s){const el=document.getElementById("difMsg");if(el)el.textContent=s;}
+  function nextRound(){
+    locked=false;
+    const el=document.getElementById("difRound");if(el)el.textContent=Math.min(round,8);
+    const pair=pick(PAIRS);
+    const flip=Math.random()<0.5;
+    const base=flip?pair[1]:pair[0],odd=flip?pair[0]:pair[1];
+    const n=Math.min(3+round,11);
+    const pos=Math.floor(Math.random()*n);
+    grid.style.gridTemplateColumns="repeat("+Math.min(n,6)+",1fr)";
+    grid.innerHTML="";
+    for(let i=0;i<n;i++){
+      const b=document.createElement("button");
+      b.textContent=(i===pos)?odd:base;
+      b.addEventListener("click",()=>{
+        if(locked)return;
+        if(i===pos){
+          locked=true;b.classList.add("ok");S.good();msg("✅ ¡Este es el distinto!");
+          round++;
+          if(round>bsGet("pj_best_dif"))bsSet("pj_best_dif",Math.min(round,8));
+          if(round>8){
+            setTimeout(()=>done({msg:"¡Encontraste los 8 distintos!",
+              stars:mistakes===0?3:mistakes<=3?2:1}),750);
+          }else setTimeout(nextRound,800);
+        }else{
+          mistakes++;S.bad();b.classList.add("no");msg("💛 ¡Ése es igual! Prueba otro.");
+          setTimeout(()=>b.classList.remove("no"),360);
+        }
+      });
+      grid.appendChild(b);
+    }
+    msg("🔍 ¿Cuál es el distinto?");
+  }
+  nextRound();
+  return null;
+}
+
+/* ================= JUEGO 11: SUMIX ================= */
+function mountSumix(stage){
+  const AN=["🐶","🐱","🐰","🐸","🐢","🦋","🐤","🐟"];
+  stage.innerHTML='<div class="gameHint">Cuenta los animalitos y suma 🔢 · Pregunta <b id="sumQ">1</b> de 10</div>'
+    +'<div class="mathEq" id="sumEq"></div>'
+    +'<div class="mathOpts" id="sumOpts"></div>'
+    +'<div class="gameInfo" id="sumMsg">¡Suma bien!</div>';
+  const eq=stage.querySelector("#sumEq"),opts=stage.querySelector("#sumOpts");
+  let q=1,correct=0,locked=false;
+  function msg(s){const el=document.getElementById("sumMsg");if(el)el.textContent=s;}
+  function nextQ(){
+    locked=false;
+    const el=document.getElementById("sumQ");if(el)el.textContent=Math.min(q,10);
+    if(q>10){
+      if(correct>bsGet("pj_best_sumix"))bsSet("pj_best_sumix",correct);
+      done({msg:"¡"+correct+" de 10 correctas!",
+        stars:correct>=9?3:correct>=7?2:1,score:correct});
+      return;
+    }
+    const lim=q<5?5:9;
+    const a=1+Math.floor(Math.random()*lim);
+    const b=1+Math.floor(Math.random()*lim);
+    const e1=pick(AN),e2=pick(AN),ans=a+b;
+    eq.innerHTML=e1.repeat(a)+" <b>+</b> "+e2.repeat(b)+" <b>= ❓</b>";
+    const set=new Set([ans]);
+    let guard=0;
+    while(set.size<3&&guard++<60){
+      const v=ans+pick([-2,-1,1,2]);
+      if(v>0)set.add(v);
+    }
+    while(set.size<3)set.add(set.size+ans);
+    opts.innerHTML="";
+    shuffle(Array.from(set)).forEach(v=>{
+      const btn=document.createElement("button");
+      btn.textContent=v;
+      btn.addEventListener("click",()=>{
+        if(locked)return;
+        if(v===ans){correct++;S.good();btn.classList.add("ok");msg("✅ ¡Correcto!");}
+        else{S.bad();btn.classList.add("no");msg("💛 Era "+ans+". ¡Tú puedes!");}
+        locked=true;q++;
+        setTimeout(nextQ,950);
+      });
+      opts.appendChild(btn);
+    });
+    msg("🤔 ¿Cuántos animalitos hay en total?");
+  }
+  nextQ();
+  return null;
+}
+
+/* ================= JUEGO 12: DINO RUNNER ================= */
+function mountDino(stage){
+  stage.innerHTML='<div class="gameHint">¡Salta los cactus! 👆 Toca la pantalla o pulsa espacio (¡hay doble salto!) 🦖</div>'
+    +'<div class="cvWrap"><canvas id="dinoCv" width="760" height="300"></canvas></div>'
+    +'<div class="gameInfo">🏆 <b id="dinoScore">0</b> metros</div>';
+  const cv=stage.querySelector("#dinoCv"),cx=cv.getContext("2d");
+  const W=cv.width,H=cv.height,GROUND=H-40;
+  const dino={y:GROUND,vy:0,size:46,jumps:0};
+  let obs=[],score=0,speed=5.2,spawnIn=80,raf=0,over=false,started=false;
+  function jump(){
+    if(over)return;
+    started=true;
+    if(dino.jumps<2){dino.vy=-11.8;dino.jumps++;S.pop();}
+  }
+  function die(){
+    over=true;S.bad();
+    const s=Math.floor(score);
+    if(s>bsGet("pj_best_dino"))bsSet("pj_best_dino",s);
+    setTimeout(()=>done({msg:"¡El dino chocó! Corrió "+s+" metros.",
+      stars:s>=300?3:s>=120?2:1,score:s}),550);
+  }
+  function loop(){
+    const g=cx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#d0ebff");g.addColorStop(1,"#fff3c9");
+    cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    cx.fillStyle="rgba(255,255,255,.92)";
+    for(let i=0;i<3;i++){
+      const x=W+90-((score*1.6+i*320)%(W+280)),y=42+i*26;
+      cx.beginPath();
+      cx.arc(x,y,15,0,6.29);cx.arc(x+17,y-8,12,0,6.29);cx.arc(x+34,y,14,0,6.29);
+      cx.fill();
+    }
+    cx.fillStyle="#e8c98a";cx.fillRect(0,GROUND+6,W,H-GROUND-6);
+    cx.fillStyle="#d4a95c";cx.fillRect(0,GROUND+6,W,4);
+    if(started&&!over){
+      dino.vy+=0.62;dino.y+=dino.vy;
+      if(dino.y>=GROUND){dino.y=GROUND;dino.vy=0;dino.jumps=0;}
+      spawnIn--;
+      if(spawnIn<=0){
+        obs.push({x:W+30,w:rand(26,40),h:rand(36,62)});
+        spawnIn=Math.max(38,88-Math.floor(score/8))+Math.floor(rand(0,36));
+      }
+      speed=5.2+Math.min(6,score/110);
+      for(const o of obs)o.x-=speed;
+      obs=obs.filter(o=>o.x>-70);
+      score+=speed*0.045;
+      const dx=52,dw=dino.size*0.62,dy=dino.y-dino.size*0.8,dh=dino.size*0.8;
+      for(const o of obs){
+        const ox=o.x+5,ow=o.w-10,oy=GROUND-o.h+6,oh=o.h-6;
+        if(dx<ox+ow&&dx+dw>ox&&dy<oy+oh&&dy+dh>oy){die();break;}
+      }
+    }
+    cx.textAlign="center";cx.textBaseline="alphabetic";
+    for(const o of obs){
+      cx.font=Math.round(o.h)+"px serif";
+      cx.fillText("🌵",o.x+o.w/2,GROUND+6);
+    }
+    cx.font=dino.size+"px serif";
+    cx.fillText("🦖",52+dino.size*0.32,dino.y+2);
+    cx.fillStyle="#5f4b8b";cx.font="900 20px sans-serif";cx.textAlign="left";
+    cx.fillText("🏆 "+Math.floor(score),14,28);
+    if(!started){
+      cx.fillStyle="#5f4b8b";cx.font="900 24px sans-serif";cx.textAlign="center";
+      cx.fillText("👆 ¡Toca para empezar!",W/2,H/2-16);
+    }
+    if(over){
+      cx.fillStyle="#e64980";cx.font="900 32px sans-serif";cx.textAlign="center";
+      cx.fillText("💥 ¡Ay!",W/2,H/2-8);
+    }
+    const el=document.getElementById("dinoScore");
+    if(el)el.textContent=Math.floor(score);
+    raf=requestAnimationFrame(loop);
+  }
+  raf=requestAnimationFrame(loop);
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();jump();});
+  const onKey=e=>{
+    if((e.code==="Space"||e.code==="ArrowUp")
+      &&document.getElementById("gameView").classList.contains("show")){
+      e.preventDefault();jump();
+    }
+  };
+  addEventListener("keydown",onKey);
+  return ()=>{cancelAnimationFrame(raf);
+    cv.removeEventListener("pointerdown",jump);
+    removeEventListener("keydown",onKey);};
+}
+
+/* ================= CATÁLOGO Y NAVEGACIÓN ================= */
+const META=[
+  {id:"memory",title:"Memoria de Bestias",emoji:"🐾",age:"3-8",desc:"Encuentra los pares de animalitos",grad:"linear-gradient(150deg,#ff8fa8,#f06595)",mount:mountMemory},
+  {id:"frutas",title:"Lluvia de Frutas",emoji:"🍎",age:"3-8",desc:"Atrapa la fruta con el carrito",grad:"linear-gradient(150deg,#ffa94d,#f76707)",mount:mountFrutas},
+  {id:"colorear",title:"Colorea y Pintar",emoji:"🎨",age:"3-8",desc:"Pinta gatos, mariposas y peces",grad:"linear-gradient(150deg,#ffd43b,#f08c00)",mount:mountColorear},
+  {id:"topo",title:"¡Toca al Topo!",emoji:"🐹",age:"4-10",desc:"Rápido: ¡no dejes que se escondan!",grad:"linear-gradient(150deg,#69db7c,#2f9e44)",mount:mountTopo},
+  {id:"puzzle",title:"Puzzle de Animales",emoji:"🧩",age:"5-10",desc:"Ordena el rompecabezas deslizante",grad:"linear-gradient(150deg,#38d9a9,#0ca678)",mount:mountPuzzle},
+  {id:"simon",title:"Simónanimal",emoji:"🌈",age:"4-10",desc:"Repite la secuencia de animales",grad:"linear-gradient(150deg,#4dabf7,#1c7ed6)",mount:mountSimon},
+  {id:"paw",title:"Paw Legends",emoji:"⚔️",age:"6-10",desc:"Batallas épicas — ¡para los grandes!",grad:"linear-gradient(150deg,#9775fa,#7048e8)",mount:mountPaw},
+  {id:"burbujas",title:"Revienta Burbujas",emoji:"🫧",age:"3-8",desc:"¡Explota las burbujas antes de que escapen!",grad:"linear-gradient(150deg,#66d9e8,#1098ad)",mount:mountBurbujas},
+  {id:"caza",title:"A La Caza",emoji:"🔎",age:"3-8",desc:"¿Dónde se esconde el animalito?",grad:"linear-gradient(150deg,#a9e34b,#66a80f)",mount:mountCaza},
+  {id:"diferente",title:"El Diferente",emoji:"👀",age:"5-10",desc:"¿Cuál de todos es el distinto?",grad:"linear-gradient(150deg,#ffd43b,#f08c00)",mount:mountDiferente},
+  {id:"sumix",title:"Sumix",emoji:"🔢",age:"8-10",desc:"Cuenta los animalitos y suma",grad:"linear-gradient(150deg,#b197fc,#7048e8)",mount:mountSumix},
+  {id:"dino",title:"Dino Runner",emoji:"🦖",age:"6-10",desc:"¡Salta los cactus, no te coman!",grad:"linear-gradient(150deg,#ff8787,#e03131)",mount:mountDino}
+];
+const BEST_IDS={frutas:1,topo:1,simon:1,burbujas:1,caza:1,diferente:1,sumix:1,dino:1};
+let curGame=null,cleanup=null;
+
+function buildHome(){
+  const grid=document.getElementById("grid");
+  META.forEach(m=>{
+    const b=document.createElement("button");
+    b.className="gcard";b.style.background=m.grad;b.dataset.age=m.age;
+    b.setAttribute("aria-label","Jugar a "+m.title);
+    b.innerHTML='<span class="ageb">'+m.age+" años</span>"
+      +'<span class="big">'+m.emoji+"</span>"
+      +'<span class="nm">'+m.title+"</span>"
+      +'<span class="ds">'+m.desc+"</span>"
+      +'<span class="bestb"'+(BEST_IDS[m.id]?' id="best_'+m.id+'"':"")+"></span>"
+      +'<span class="playb">▶ JUGAR</span>';
+    b.addEventListener("click",()=>{S.click();enter(m.id);});
+    grid.appendChild(b);
+  });
+}
+function refreshBest(){
+  const set=(id,v)=>{const b=document.getElementById("best_"+id);
+    if(b)b.textContent=v>0?"🏆 récord: "+v:"";};
+  set("frutas",bsGet("pj_best_frutas"));
+  set("topo",bsGet("pj_best_topo"));
+  set("simon",bsGet("pj_best_simon"));
+  set("burbujas",bsGet("pj_best_burbujas"));
+  set("caza",bsGet("pj_best_caza"));
+  set("diferente",bsGet("pj_best_dif"));
+  set("sumix",bsGet("pj_best_sumix"));
+  set("dino",bsGet("pj_best_dino"));
+}
+function enter(id){
+  curGame=id;
+  if(cleanup){try{cleanup();}catch(e){}cleanup=null;}
+  document.getElementById("homeView").style.display="none";
+  document.getElementById("gameView").classList.add("show");
+  const m=META.find(x=>x.id===id);
+  document.getElementById("gvTitle").textContent=m.emoji+" "+m.title;
+  const st=document.getElementById("gvStage");st.innerHTML="";
+  const c=m.mount(st);cleanup=(typeof c==="function")?c:null;
+  window.scrollTo(0,0);
+}
+function goHome(){
+  if(cleanup){try{cleanup();}catch(e){}cleanup=null;}
+  document.getElementById("gameView").classList.remove("show");
+  document.getElementById("homeView").style.display="block";
+  document.getElementById("winOverlay").classList.remove("show");
+  refreshBest();
+}
+function done(res){
+  document.getElementById("winMsg").textContent=res.msg||"¡Genial!";
+  const st=clamp(res.stars||1,1,3);
+  document.getElementById("winStars").textContent="⭐".repeat(st)+"☆".repeat(3-st);
+  document.getElementById("winScore").textContent=(res.score!=null)?"Puntuación: "+res.score:"";
+  document.getElementById("winOverlay").classList.add("show");
+  confetti(100);S.win();
+}
+document.getElementById("gvBack").addEventListener("click",()=>{S.click();goHome();});
+document.getElementById("winAgain").addEventListener("click",()=>{
+  document.getElementById("winOverlay").classList.remove("show");
+  if(curGame)enter(curGame);
+});
+document.getElementById("winHome").addEventListener("click",goHome);
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&document.getElementById("gameView").classList.contains("show"))goHome();
+});
+$$(".chip").forEach(ch=>ch.addEventListener("click",()=>{
+  $$(".chip").forEach(x=>x.classList.toggle("on",x===ch));
+  const r=ch.dataset.r;
+  $$(".gcard").forEach(c=>{
+    let show=true;
+    if(r){
+      const ab=r.split("-").map(Number),cb=c.dataset.age.split("-").map(Number);
+      show=cb[0]<=ab[1]&&cb[1]>=ab[0];
+    }
+    c.style.display=show?"":"none";
+  });
+  S.click();
+}));
+
+/* ================= ARRANQUE ================= */
+buildHome();
+refreshBest();
+window.__pj={enter:enter,goHome:goHome,done:done,META:META};
+</script>
+</body>
+</html>
