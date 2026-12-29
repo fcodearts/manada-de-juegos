@@ -930,6 +930,138 @@ function mountDino(stage){
     removeEventListener("keydown",onKey);};
 }
 
+/* ================= JUEGO: LA COSECHADORA ================= */
+function mountCosechadora(stage){
+  stage.innerHTML='<div class="gameHint">Mueve la cosechadora con el dedo o las flechas ⬅️➡️ · Cosecha 🍇 y 🫒 · ¡Cuidado con 🪨 y 🐑!</div>'
+    +'<div class="cvWrap"><canvas id="cosCv" width="720" height="440"></canvas></div>'
+    +'<div class="gameInfo">⏱ <b id="cosTime">60</b> s · 🧺 <b id="cosScore">0</b></div>';
+  const cv=stage.querySelector("#cosCv"),cx=cv.getContext("2d");
+  const W=cv.width,H=cv.height;
+  const harv={x:W/2,y:H-58};
+  let items=[],score=0,time=60,last="",combo=0,raf=0,lastTs=0,over=false,started=false;
+  let scrollY=0,spawnT=0.9,flash=0,keys={l:false,r:false};
+  function finish(){
+    over=true;
+    const s=Math.floor(score);
+    if(s>bsGet("pj_best_cosechadora"))bsSet("pj_best_cosechadora",s);
+    setTimeout(()=>done({msg:s>=60?"¡Cosecha espectacular, granjero/a! 🎉":s>=30?"¡Muy buena cosecha! 🌾":"¡Sigue practicando, la cosecha llega!",
+      stars:s>=60?3:s>=30?2:1,score:s}),550);
+  }
+  function spawn(){
+    const r=Math.random();
+    const it={t:r<0.34?"u":r<0.60?"a":r<0.82?"p":"o",x:rand(50,W-50),y:-30};
+    if(it.t==="o")it.vx=rand(-45,45);
+    items.push(it);
+  }
+  function loop(ts){
+    const dt=Math.min(0.05,(ts-lastTs)/1000||0.016);lastTs=ts;
+    /* --- campo --- */
+    const g=cx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#c9ec9f");g.addColorStop(1,"#8fd66f");
+    cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    const sp=started&&!over?60+Math.min(55,(60-time)*1.1):28;
+    scrollY=(scrollY+sp*dt)%90;
+    cx.strokeStyle="rgba(122,85,40,.30)";cx.lineWidth=7;
+    for(let y=-90+scrollY;y<H+90;y+=90){
+      cx.beginPath();cx.moveTo(0,y+45);cx.lineTo(W,y+45);cx.stroke();
+    }
+    cx.textAlign="center";cx.textBaseline="alphabetic";
+    cx.font="26px serif";
+    for(let i=0;i<6;i++){
+      const x=55+i*124,y=((i*151+scrollY)%(H+140))-70;
+      cx.fillText(i%2?"🌳":"🌿",x,y);
+    }
+    /* --- movimiento y juego --- */
+    if(started&&!over){
+      if(keys.l)harv.x-=430*dt;
+      if(keys.r)harv.x+=430*dt;
+      harv.x=clamp(harv.x,46,W-46);
+      time-=dt;
+      if(time<=0){time=0;finish();}
+      spawnT-=dt;
+      if(spawnT<=0){spawn();spawnT=Math.max(0.34,0.95-(60-time)*0.009);}
+      for(let i=items.length-1;i>=0;i--){
+        const it=items[i];
+        it.y+=(sp+45)*dt;
+        if(it.vx)it.x=clamp(it.x+it.vx*dt,40,W-40);
+        if(it.y>H+40){items.splice(i,1);continue;}
+        if(it.y>harv.y-32&&it.y<harv.y+26&&Math.abs(it.x-harv.x)<40){
+          items.splice(i,1);
+          if(it.t==="u"||it.t==="a"){
+            score+=(it.t==="a"?2:1)+(it.t===last?1:0);
+            last=it.t;combo++;
+            if(combo%4===0)S.good();else S.pop();
+          }else{
+            score=Math.max(0,score-2);last="";combo=0;flash=0.5;S.bad();
+          }
+        }
+      }
+      if(flash>0)flash-=dt;
+    }
+    /* --- dibujar piezas --- */
+    for(const it of items){
+      cx.font=it.t==="a"?"26px serif":"36px serif";
+      cx.fillText(it.t==="u"?"🍇":it.t==="a"?"🫒":it.t==="p"?"🪨":"🐑",it.x,it.y+12);
+    }
+    /* --- cosechadora --- */
+    if(flash>0&&Math.floor(flash*12)%2===0)cx.globalAlpha=0.45;
+    cx.fillStyle="#c92a2a";
+    cx.fillRect(harv.x-40,harv.y+8,80,12);
+    cx.fillStyle="#868e96";
+    for(let i=0;i<5;i++)cx.fillRect(harv.x-36+i*16,harv.y+20,6,7);
+    cx.font="52px serif";
+    cx.fillText("🚜",harv.x,harv.y+10);
+    cx.globalAlpha=1;
+    /* --- HUD --- */
+    cx.fillStyle="#5f4b8b";cx.font="900 20px sans-serif";cx.textAlign="left";
+    cx.fillText("🧺 "+Math.floor(score),14,28);
+    const elT=document.getElementById("cosTime"),elS=document.getElementById("cosScore");
+    if(elT)elT.textContent=Math.ceil(time);
+    if(elS)elS.textContent=Math.floor(score);
+    if(!started){
+      cx.fillStyle="rgba(255,255,255,.72)";cx.fillRect(0,0,W,H);
+      cx.fillStyle="#5f4b8b";cx.font="900 26px sans-serif";cx.textAlign="center";
+      cx.fillText("👆 ¡Toca para cosechar!",W/2,H/2-14);
+      cx.font="800 18px sans-serif";
+      cx.fillText("Recoge 🍇 uvas y 🫒 aceitunas · evita 🪨 y 🐑",W/2,H/2+22);
+    }
+    if(over){
+      cx.fillStyle="#e64980";cx.font="900 34px sans-serif";cx.textAlign="center";
+      cx.fillText("🌾 ¡Fin de la cosecha!",W/2,H/2-6);
+    }
+    raf=requestAnimationFrame(loop);
+  }
+  raf=requestAnimationFrame(loop);
+  function moveTo(clientX){
+    const r=cv.getBoundingClientRect();
+    harv.x=clamp((clientX-r.left)*(W/r.width),46,W-46);
+  }
+  const onPtr=e=>{e.preventDefault();if(!started){started=true;S.pop();}moveTo(e.clientX);};
+  const onMove=e=>{if(started&&!over)moveTo(e.clientX);};
+  cv.addEventListener("pointerdown",onPtr);
+  cv.addEventListener("pointermove",onMove);
+  const onKey=e=>{
+    if(!document.getElementById("gameView").classList.contains("show"))return;
+    if(e.code==="ArrowLeft"||e.code==="KeyA"){keys.l=true;started=true;e.preventDefault();}
+    if(e.code==="ArrowRight"||e.code==="KeyD"){keys.r=true;started=true;e.preventDefault();}
+    if((e.code==="Space"||e.code==="Enter")&&!started){started=true;S.pop();e.preventDefault();}
+  };
+  const onKeyUp=e=>{
+    if(e.code==="ArrowLeft"||e.code==="KeyA")keys.l=false;
+    if(e.code==="ArrowRight"||e.code==="KeyD")keys.r=false;
+  };
+  addEventListener("keydown",onKey);
+  addEventListener("keyup",onKeyUp);
+  window.__pjCos={get state(){return{score:Math.floor(score),time:Math.ceil(time),over:over,started:started,items:items.length};},
+    start:()=>{started=true;},move:x=>{harv.x=clamp(x,46,W-46);},
+    drop:(t,x)=>{items.push({t:t,x:x!=null?x:harv.x,y:harv.y-120,vx:0});}};
+  return ()=>{cancelAnimationFrame(raf);
+    cv.removeEventListener("pointerdown",onPtr);
+    cv.removeEventListener("pointermove",onMove);
+    removeEventListener("keydown",onKey);
+    removeEventListener("keyup",onKeyUp);};
+}
+
 /* ================= CATÁLOGO Y NAVEGACIÓN ================= */
 const META=[
   {id:"memory",title:"Memoria de Bestias",emoji:"🐾",age:"3-8",desc:"Encuentra los pares de animalitos",grad:"linear-gradient(150deg,#ff8fa8,#f06595)",mount:mountMemory},
@@ -943,9 +1075,10 @@ const META=[
   {id:"caza",title:"A La Caza",emoji:"🔎",age:"3-8",desc:"¿Dónde se esconde el animalito?",grad:"linear-gradient(150deg,#a9e34b,#66a80f)",mount:mountCaza},
   {id:"diferente",title:"El Diferente",emoji:"👀",age:"5-10",desc:"¿Cuál de todos es el distinto?",grad:"linear-gradient(150deg,#ffd43b,#f08c00)",mount:mountDiferente},
   {id:"sumix",title:"Sumix",emoji:"🔢",age:"8-10",desc:"Cuenta los animalitos y suma",grad:"linear-gradient(150deg,#b197fc,#7048e8)",mount:mountSumix},
-  {id:"dino",title:"Dino Runner",emoji:"🦖",age:"6-10",desc:"¡Salta los cactus, no te coman!",grad:"linear-gradient(150deg,#ff8787,#e03131)",mount:mountDino}
+  {id:"dino",title:"Dino Runner",emoji:"🦖",age:"6-10",desc:"¡Salta los cactus, no te coman!",grad:"linear-gradient(150deg,#ff8787,#e03131)",mount:mountDino},
+  {id:"cosechadora",title:"La Cosechadora",emoji:"🚜",age:"4-10",desc:"Cosecha uvas y aceitunas en el campo",grad:"linear-gradient(150deg,#94d82d,#5c940d)",mount:mountCosechadora}
 ];
-const BEST_IDS={frutas:1,topo:1,simon:1,burbujas:1,caza:1,diferente:1,sumix:1,dino:1};
+const BEST_IDS={frutas:1,topo:1,simon:1,burbujas:1,caza:1,diferente:1,sumix:1,dino:1,cosechadora:1};
 let curGame=null,cleanup=null;
 
 function buildHome(){
@@ -975,6 +1108,7 @@ function refreshBest(){
   set("diferente",bsGet("pj_best_dif"));
   set("sumix",bsGet("pj_best_sumix"));
   set("dino",bsGet("pj_best_dino"));
+  set("cosechadora",bsGet("pj_best_cosechadora"));
 }
 function enter(id){
   curGame=id;
